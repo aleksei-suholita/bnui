@@ -4,6 +4,16 @@ Every release of BNUI. The kit follows semantic versioning; while it is at 0.x, 
 may break the API and a patch release does not. Each entry lists what is breaking, what is added
 and what is fixed, by product.
 
+## 0.10.4 — 2026-11-30
+
+### Fixed
+
+- `BNUITabBar`: `setTabBarHidden(_:animated:)` in the same turn as an animated navigation push no
+  longer crashes on iOS 26 and later. The controller laid the content out inside the bar's
+  animation, which ran the push's pending layout there too; a pushed screen that uses the keyboard
+  layout guide then moved the views to the window's layout engine mid-pass, and UIKit read the
+  engine it had just freed. Whatever waits for the next pass is now laid out before the animation.
+
 ## 0.10.3 — 2026-11-24
 
 ### Added
