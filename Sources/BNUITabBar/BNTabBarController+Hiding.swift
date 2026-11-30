@@ -62,6 +62,11 @@
         private func applyHiding(animated: Bool) {
             let animated = animated && viewIfLoaded?.window != nil
             if animated {
+                // Whatever waits for the next pass is laid out first, outside the animation — a
+                // navigation push asked for just before, say. Laid out inside it, a pushed screen
+                // that uses the keyboard layout guide moves the hierarchy to the window's layout
+                // engine mid-pass, and UIKit then reads the engine it has just freed.
+                view.layoutIfNeeded()
                 // On the bar's own curve, so the content follows it rather than racing it.
                 BNTransition.curve(tabBar.theme.motion.visibility).run { [self] in
                     applyContentInsets()
