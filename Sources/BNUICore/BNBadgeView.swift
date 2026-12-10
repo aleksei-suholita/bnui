@@ -44,7 +44,8 @@
 
         private let theme: BNBadgeTheme
         private let material: Material
-        /// How long a changed number cross-fades — the control's own cross-fade.
+        /// How long a changed number cross-fades, in a theme that asks for it — the control's
+        /// own cross-fade. A roll keeps a time of its own.
         private let crossFade: BNCurve
         private let label = BNBadgeLabel()
         private let dot = UIView()
@@ -52,8 +53,10 @@
         /// One per part: a dot giving way to a text runs two at once, and one left unkept would
         /// finish later and hide the part that had come back.
         private var animations: [UIView: BNAnimation] = [:]
-        /// The glass under each part, for a glass badge; empty for paint.
-        private var glasses: [UIView: UIVisualEffectView] = [:]
+        /// The capsule under each part, of the badge's material. A view of its own rather than the
+        /// part's background: a label draws its background into the picture of its text, so a
+        /// capsule growing narrower was there in one frame while the label's bounds still moved.
+        private var plates: [UIView: UIView] = [:]
 
         /// A badge view showing nothing yet.
         ///
@@ -61,7 +64,8 @@
         ///   - theme: How the badge looks — the theme's own for the control it marks, such as
         ///     `BNTabBarTheme.badge`.
         ///   - crossFade: How long a changed number cross-fades: the control's own cross-fade,
-        ///     such as `BNTabBarTheme.motion.crossFade`.
+        ///     such as `BNTabBarTheme.motion.crossFade`. Used when the theme's
+        ///     ``BNBadgeTheme/contentTransition`` is a cross-fade; a roll keeps a time of its own.
         ///   - material: Paint, or glass for a badge inside system glass.
         public init(theme: BNBadgeTheme, crossFade: BNCurve, material: Material = .paint) {
             self.theme = theme
@@ -93,9 +97,12 @@
         /// Keeps a text from reaching past `view`'s trailing edge — a section of a bar, beside which
         /// the next one starts. Where there is no room to grow away from the point, the text slides
         /// back over what it marks: covering a little of one's own icon reads better than lying on
-        /// the neighbour's.
+        /// the neighbour's. Only a text wider than `view` itself is cut short.
         public func keepInside(_ view: UIView) {
-            label.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor).isActive = true
+            NSLayoutConstraint.activate([
+                label.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor),
+                label.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor),
+            ])
         }
 
         /// What VoiceOver says for the badge on show: the host's label, or else what it shows.
@@ -105,9 +112,10 @@
             badge?.spokenText(countLimit: theme.countLimit)
         }
 
-        /// Shows `newBadge`, or none: popping in or out, a changed number cross-fading. An
-        /// immediate transition puts it on screen at once.
+        /// Shows `newBadge`, or none: popping in or out, a changed number giving way in the theme's
+        /// ``BNBadgeTheme/contentTransition``. An immediate transition puts it on screen at once.
         public func show(_ newBadge: BNBadge?, transition: BNTransition) {
+            let countsDown = badge.flatMap { newBadge?.countsDown(from: $0) } ?? false
             let old = badge?.appearance(countLimit: theme.countLimit)
             let new = newBadge?.appearance(countLimit: theme.countLimit)
             badge = newBadge
@@ -118,8 +126,9 @@
             switch new {
             case let .text(text)?:
                 if case .text? = old {
-                    changeText(to: text, transition: transition)
+                    changeText(to: text, countsDown: countsDown, transition: transition)
                 } else {
+                    label.endRoll()
                     label.text = text
                     hide(dot, transition: transition)
                     reveal(label, transition: transition)
@@ -144,28 +153,22 @@
             label.adjustsFontForContentSizeCategory = true
             label.maximumContentSizeCategory = theme.maximumContentSizeCategory
             label.textColor = theme.text
-            label.backgroundColor = usesGlass ? .clear : theme.background
-            label.textAlignment = .center
+            // A roll's characters come and go inside the capsule.
             label.bnApplyCapsule()
             label.clipsToBounds = true
-
-            dot.backgroundColor = usesGlass ? .clear : theme.background
-            dot.bnApplyCapsule()
 
             for view in [label, dot] {
                 view.isHidden = true
                 view.isUserInteractionEnabled = false
                 view.translatesAutoresizingMaskIntoConstraints = false
                 addSubview(view)
-            }
-            if #available(iOS 26.0, *), usesGlass {
-                addGlass(under: label)
-                addGlass(under: dot)
+                addPlate(under: view)
             }
             translatesAutoresizingMaskIntoConstraints = false
-            // Below required, so a bound from ``keepInside(_:)`` can move the text back.
+            // Below the label's resistance to being squeezed, so a bound from ``keepInside(_:)``
+            // moves the text back whole. Level with it, the capsule gave way instead of sliding.
             let pinned = label.leadingAnchor.constraint(equalTo: leadingAnchor, constant: -theme.overlap)
-            pinned.priority = .defaultHigh
+            pinned.priority = .defaultHigh - 1
             NSLayoutConstraint.activate([
                 pinned,
                 // A point: its leading edge is its centre, so the text is pinned by the same
@@ -187,22 +190,24 @@
             return material == .glass
         }
 
-        /// A capsule of glass under `part`, its size and shape, shown and hidden with it.
-        @available(iOS 26.0, *)
-        private func addGlass(under part: UIView) {
-            let glass = UIVisualEffectView()
-            glass.isHidden = true
-            glass.isUserInteractionEnabled = false
-            glass.bnApplyCapsule()
-            glass.translatesAutoresizingMaskIntoConstraints = false
-            insertSubview(glass, belowSubview: part)
+        /// A capsule of paint or glass under `part`, its size, shown and hidden with it.
+        private func addPlate(under part: UIView) {
+            let plate = usesGlass ? UIVisualEffectView() : UIView()
+            if !usesGlass {
+                plate.backgroundColor = theme.background
+            }
+            plate.isHidden = true
+            plate.isUserInteractionEnabled = false
+            plate.bnApplyCapsule()
+            plate.translatesAutoresizingMaskIntoConstraints = false
+            insertSubview(plate, belowSubview: part)
             NSLayoutConstraint.activate([
-                glass.topAnchor.constraint(equalTo: part.topAnchor),
-                glass.bottomAnchor.constraint(equalTo: part.bottomAnchor),
-                glass.leadingAnchor.constraint(equalTo: part.leadingAnchor),
-                glass.trailingAnchor.constraint(equalTo: part.trailingAnchor),
+                plate.topAnchor.constraint(equalTo: part.topAnchor),
+                plate.bottomAnchor.constraint(equalTo: part.bottomAnchor),
+                plate.leadingAnchor.constraint(equalTo: part.leadingAnchor),
+                plate.trailingAnchor.constraint(equalTo: part.trailingAnchor),
             ])
-            glasses[part] = glass
+            plates[part] = plate
         }
 
         // MARK: - Showing
@@ -241,26 +246,28 @@
                 guard finished else { return }
                 self?.setHidden(true, view)
                 view.transform = .identity
-                self?.glasses[view]?.transform = .identity
+                self?.plates[view]?.transform = .identity
             }
         }
 
-        /// A part at rest on show, or shrunk away to the appear scale. Its glass shrinks with it,
-        /// but comes and goes by its effect rather than by its alpha: glass does not fade.
+        /// A part at rest on show, or shrunk away to the appear scale. Its plate shrinks with it;
+        /// paint fades with it too, and glass, which does not fade, comes and goes by its effect.
         private func setShown(_ shown: Bool, _ part: UIView) {
             let scale = shown ? 1 : theme.appearScale
             part.alpha = shown ? 1 : 0
             part.transform = CGAffineTransform(scaleX: scale, y: scale)
-            guard let glass = glasses[part] else { return }
-            glass.transform = part.transform
-            if #available(iOS 26.0, *) {
+            guard let plate = plates[part] else { return }
+            plate.transform = part.transform
+            if #available(iOS 26.0, *), let glass = plate as? UIVisualEffectView {
                 glass.effect = shown ? tintedGlass() : nil
+            } else {
+                plate.alpha = part.alpha
             }
         }
 
         private func setHidden(_ hidden: Bool, _ part: UIView) {
             part.isHidden = hidden
-            glasses[part]?.isHidden = hidden
+            plates[part]?.isHidden = hidden
         }
 
         @available(iOS 26.0, *)
@@ -270,8 +277,15 @@
             return glass
         }
 
-        /// A number changing cross-fades, and the capsule follows the new width.
-        private func changeText(to text: String, transition: BNTransition) {
+        /// A number changing rolls or cross-fades, and the capsule follows the new width.
+        private func changeText(to text: String, countsDown: Bool, transition: BNTransition) {
+            if transition != .immediate, canRoll {
+                label.roll(to: text, countsDown: countsDown) { [weak self] in
+                    self?.layoutIfNeeded()
+                }
+                return
+            }
+            label.endRoll()
             guard transition != .immediate else {
                 label.text = text
                 return
@@ -286,6 +300,12 @@
             transition.run { [weak self] in
                 self?.layoutIfNeeded()
             }
+        }
+
+        /// Whether a change can roll now: not off screen, with animations off for the moment, or
+        /// under Reduce Motion, for a host that shows the badge itself.
+        private var canRoll: Bool {
+            theme.contentTransition == .roll && window != nil && UIView.areAnimationsEnabled && !bnReducesMotion
         }
     }
 #endif

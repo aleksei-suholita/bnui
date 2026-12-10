@@ -26,6 +26,7 @@
             /// Off, Count, 120, Text, Dot.
             static let badge = 0
             static let badgeCount = 12
+            static let badgeTransition = 0
             static let selectionAnimation = 0
             static let lastIcon = 0
         }
@@ -73,6 +74,11 @@
 
         private var sectionCount = Defaults.sections
         private var badgeKind = Defaults.badge
+        /// The count the Count badge shows.
+        var badgeCount = Defaults.badgeCount {
+            didSet { tabBar?.items = makeItems() }
+        }
+
         private var selectionAnimation = BNTabBarDemoView.selectionEffects[Defaults.selectionAnimation].effect.symbolAnimation
         /// What the last section wears: its symbol, an oversized glyph, a photo, or its symbol as an
         /// image.
@@ -186,6 +192,7 @@
             guard let tabBar else { return }
             sectionCount = Defaults.sections
             badgeKind = Defaults.badge
+            badgeCount = Defaults.badgeCount
             selectionAnimation = Self.selectionEffects[Defaults.selectionAnimation].effect.symbolAnimation
             lastIcon = Defaults.lastIcon
             lastTitle = ""
@@ -289,7 +296,7 @@
 
         func makeBadge() -> BNBadge? {
             switch badgeKind {
-            case 1: .count(Defaults.badgeCount, accessibilityLabel: "\(Defaults.badgeCount) new")
+            case 1: .count(badgeCount, accessibilityLabel: "\(badgeCount) new")
             case 2: .count(120, accessibilityLabel: "120 new")
             case 3: .text("New")
             case 4: .dot(accessibilityLabel: "New")

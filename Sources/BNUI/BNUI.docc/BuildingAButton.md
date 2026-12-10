@@ -125,7 +125,12 @@ chat.badge = .count(unread, accessibilityLabel: "\(unread) unread")
 
 It takes no part in the button's size and moves with its press. VoiceOver reads it with the
 button, and it stays as it is while the button is disabled or loading. Its look is
-``BNButtonTheme/badge``.
+``BNButtonTheme/badge``, and so is the way a changed number gives way to the new one — a roll like
+the title's own, unless the theme asks for a cross-fade:
+
+```swift
+chat.theme.badge.contentTransition = .crossFade
+```
 
 ## Menu
 

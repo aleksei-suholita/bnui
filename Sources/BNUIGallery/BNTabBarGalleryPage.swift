@@ -113,6 +113,20 @@
                     initial: BNTabBarDemoView.Defaults.badge,
                     onChange: { demo.setBadge(index: $0) },
                 )),
+                BNGalleryKnob(
+                    label: "Badge count",
+                    control: .stepper(
+                        min: 0, max: 120,
+                        initial: BNTabBarDemoView.Defaults.badgeCount,
+                        onChange: { demo.badgeCount = $0 },
+                    ),
+                    note: "Seen with Badge Count. 0 shows no badge.",
+                ),
+                BNGalleryKnob(label: "Badge transition", control: .segmented(
+                    options: ["Roll", "Cross-fade"],
+                    initial: BNTabBarDemoView.Defaults.badgeTransition,
+                    onChange: { demo.setBadgeTransition(index: $0) },
+                )),
                 BNGalleryKnob(label: "Badge corner", control: .segmented(
                     options: ["Top", "Bottom"],
                     initial: 0,

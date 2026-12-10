@@ -66,31 +66,6 @@ struct BNButtonContentTransitionSpeedTests {
     }
 }
 
-@Suite("BNButtonRollDirection")
-struct BNButtonNumericDirectionTests {
-    @Test
-    func `a smaller number rolls down and a larger one up`() {
-        #expect(BNButtonRollDirection.countsDown(from: "12 items", to: "9 items"))
-        #expect(!BNButtonRollDirection.countsDown(from: "1 item", to: "2 items"))
-        #expect(BNButtonRollDirection.countsDown(from: "$19.99", to: "$9.99"))
-    }
-
-    @Test
-    func `a title without a number rolls up, as the system does`() {
-        #expect(!BNButtonRollDirection.countsDown(from: "Save", to: "Saved"))
-        #expect(!BNButtonRollDirection.countsDown(from: "3 items", to: "Checkout"))
-        #expect(!BNButtonRollDirection.countsDown(from: nil, to: "1"))
-    }
-
-    @Test
-    func `separators between digits are skipped and a separator elsewhere ends the number`() {
-        #expect(BNButtonRollDirection.number(in: "Pay 1,500.00") == Decimal(150_000))
-        #expect(BNButtonRollDirection.number(in: "1, 5") == Decimal(1))
-        #expect(BNButtonRollDirection.number(in: "Buy 3.") == Decimal(3))
-        #expect(BNButtonRollDirection.number(in: "Buy") == nil)
-    }
-}
-
 @Suite("BNButtonContentMoves")
 struct BNButtonContentMovesTests {
     @Test

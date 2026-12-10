@@ -226,7 +226,7 @@
                 pending = (newRow, animation)
                 return
             }
-            let down = BNButtonRollDirection.countsDown(from: row.title, to: newRow.title)
+            let down = BNRollDirection.countsDown(from: row.title, to: newRow.title)
             withAnimation(animation) {
                 countsDown = down
                 row = newRow

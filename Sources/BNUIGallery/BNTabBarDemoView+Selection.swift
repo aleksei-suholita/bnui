@@ -2,7 +2,7 @@
     import BNUI
     import UIKit
 
-    // MARK: - The selected icon, a locked section, the action, the badge's corner
+    // MARK: - The selected icon, a locked section, the action, the badge's transition and corner
 
     extension BNTabBarDemoView {
         /// Gives the selected section its next selected icon, in place: its own filled symbol, its
@@ -48,6 +48,10 @@
             tabBar?.action = styles[index].map {
                 BNTabBarAction(icon: .symbol("plus"), accessibilityLabel: "Create", style: $0)
             }
+        }
+
+        func setBadgeTransition(index: Int) {
+            tabBar?.theme.badge.contentTransition = index == 1 ? .crossFade : .roll
         }
 
         func setBadgePosition(index: Int) {

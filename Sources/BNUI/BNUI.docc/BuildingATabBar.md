@@ -208,7 +208,9 @@ BNTabBarItem(id: "news", icon: .symbol("newspaper"), title: "News",
 ```
 
 The bar formats a count: zero or less shows no badge, the user's digits are used, and past
-``BNBadgeTheme/countLimit`` it reads "99+". A badge is pinned just inside a trailing corner of
+``BNBadgeTheme/countLimit`` it reads "99+". Its digits are of one width, so a
+badge changes size only when the count gains or loses a digit; a ``BNBadgeTheme/font`` of the host's
+own does the same with monospaced digits. A badge is pinned just inside a trailing corner of
 the icon — the top, or the bottom by ``BNBadgeTheme/position``, where it lies over a shown
 title — and grows away from the icon, but never past its own section: where the section is too
 narrow, it slides back over the icon rather than onto the next one. It follows Dynamic Type only
@@ -217,8 +219,13 @@ theme's ``BNTabBarTheme/badge``.
 
 One badge changes by its section's id — ``BNTabBarView/setBadge(_:for:)``, and the same on the
 tab bar controller — and an id the bar does not have is passed over. Changing nothing but badges
-redraws the badges alone: they pop in and out and a number cross-fades, while a finger on the bar
-keeps its gesture.
+redraws the badges alone: they pop in and out and a number rolls, the digits that change turning
+into their new ones — down when the number goes down — while a finger on the bar keeps its gesture.
+The theme's ``BNBadgeTheme/contentTransition`` makes it a cross-fade instead:
+
+```swift
+tabBar.theme.badge.contentTransition = .crossFade
+```
 
 The bar's badges are glass — the system's glass tinted the theme's badge background, from iOS 26;
 paint before it — drawn inside the material, above the lens, so a badge moves with its section

@@ -435,15 +435,19 @@ BNUICore | BNBadge.dot(accessibilityLabel:) | case dot(accessibilityLabel: Strin
 BNUICore | BNBadge.spokenText(countLimit:locale:) | func spokenText(countLimit: Int, locale: Locale = .current) -> String?
 BNUICore | BNBadge.text(_:accessibilityLabel:) | case text(String, accessibilityLabel: String? = nil)
 BNUICore | BNBadgeTheme | @MainActor struct BNBadgeTheme
+BNUICore | BNBadgeTheme.ContentTransition | @MainActor enum ContentTransition
+BNUICore | BNBadgeTheme.ContentTransition.crossFade | case crossFade
+BNUICore | BNBadgeTheme.ContentTransition.roll | case roll
 BNUICore | BNBadgeTheme.Position | @MainActor enum Position
 BNUICore | BNBadgeTheme.Position.bottomTrailing | case bottomTrailing
 BNUICore | BNBadgeTheme.Position.topTrailing | case topTrailing
 BNUICore | BNBadgeTheme.appearScale | @MainActor var appearScale: CGFloat
 BNUICore | BNBadgeTheme.background | @MainActor var background: UIColor
+BNUICore | BNBadgeTheme.contentTransition | @MainActor var contentTransition: BNBadgeTheme.ContentTransition
 BNUICore | BNBadgeTheme.countLimit | @MainActor var countLimit: Int
 BNUICore | BNBadgeTheme.dotSide | @MainActor var dotSide: CGFloat
 BNUICore | BNBadgeTheme.font | @MainActor var font: UIFont
-BNUICore | BNBadgeTheme.init(position:background:text:font:maximumContentSizeCategory:countLimit:overlap:dotSide:appearScale:) | @MainActor init(position: BNBadgeTheme.Position = .topTrailing, background: UIColor = .systemRed, text: UIColor = .white, font: UIFont? = nil, maximumContentSizeCategory: UIContentSizeCategory = .accessibilityMedium, countLimit: Int = 99, overlap: CGFloat = 9, dotSide: CGFloat = 8, appearScale: CGFloat = 0.5)
+BNUICore | BNBadgeTheme.init(position:background:text:font:maximumContentSizeCategory:countLimit:overlap:dotSide:appearScale:contentTransition:) | @MainActor init(position: BNBadgeTheme.Position = .topTrailing, background: UIColor = .systemRed, text: UIColor = .white, font: UIFont? = nil, maximumContentSizeCategory: UIContentSizeCategory = .accessibilityMedium, countLimit: Int = 99, overlap: CGFloat = 9, dotSide: CGFloat = 8, appearScale: CGFloat = 0.5, contentTransition: BNBadgeTheme.ContentTransition = .roll)
 BNUICore | BNBadgeTheme.maximumContentSizeCategory | @MainActor var maximumContentSizeCategory: UIContentSizeCategory
 BNUICore | BNBadgeTheme.overlap | @MainActor var overlap: CGFloat
 BNUICore | BNBadgeTheme.position | @MainActor var position: BNBadgeTheme.Position

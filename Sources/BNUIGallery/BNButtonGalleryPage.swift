@@ -120,9 +120,23 @@
                     onChange: { demo.setStatus(index: $0) },
                 )),
                 BNGalleryKnob(label: "Badge", control: .segmented(
-                    options: ["None", "3", "120", "New", "Dot"],
+                    options: ["None", "Count", "120", "New", "Dot"],
                     initial: BNButtonDemoView.Defaults.badgeIndex,
                     onChange: { demo.setBadge(index: $0) },
+                )),
+                BNGalleryKnob(
+                    label: "Badge count",
+                    control: .stepper(
+                        min: 0, max: 120,
+                        initial: BNButtonDemoView.Defaults.badgeCount,
+                        onChange: { demo.setBadgeCount($0) },
+                    ),
+                    note: "Seen with Badge Count. 0 shows no badge.",
+                ),
+                BNGalleryKnob(label: "Badge transition", control: .segmented(
+                    options: ["Roll", "Cross-fade"],
+                    initial: BNButtonDemoView.Defaults.badgeTransitionIndex,
+                    onChange: { demo.setBadgeTransition(index: $0) },
                 )),
                 BNGalleryKnob(label: "Badge corner", control: .segmented(
                     options: ["Top", "Bottom"],

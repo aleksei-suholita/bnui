@@ -12,10 +12,24 @@
             case bottomTrailing
         }
 
+        /// How a changed count or text gives way to the new one. Under Reduce Motion the controls
+        /// change it at once, whichever it is.
+        public enum ContentTransition: Equatable, Sendable {
+            /// The characters that change roll into their new ones while the rest stay where they
+            /// are. A number that goes down rolls down. The default.
+            case roll
+            /// The old text fades into the new one, over the control's own cross-fade.
+            case crossFade
+        }
+
         public var position: Position
         public var background: UIColor
         public var text: UIColor
-        /// Semibold `caption2` unless set, following Dynamic Type.
+        /// Semibold `caption2` with digits of one width unless set, following Dynamic Type.
+        ///
+        /// Digits of one width hold a counter still: every two-digit number is as wide as any
+        /// other, and the digit that stays does not move as the next one changes. A font of the
+        /// host's own does the same with such digits — `monospacedDigitSystemFont(ofSize:weight:)`.
         public var font: UIFont
         /// The largest text size the badge follows Dynamic Type to. What it marks keeps one size,
         /// and a badge that went on growing would cover it.
@@ -30,6 +44,9 @@
         public var dotSide: CGFloat
         /// The scale a badge pops in from and shrinks back to; 1 makes it only fade.
         public var appearScale: CGFloat
+        /// How a changed count or text gives way to the new one: a roll unless set. A badge that
+        /// comes, goes or changes into a dot pops either way.
+        public var contentTransition: ContentTransition
 
         public init(
             position: Position = .topTrailing,
@@ -41,6 +58,7 @@
             overlap: CGFloat = 9,
             dotSide: CGFloat = 8,
             appearScale: CGFloat = 0.5,
+            contentTransition: ContentTransition = .roll,
         ) {
             self.position = position
             self.background = background
@@ -51,6 +69,7 @@
             self.overlap = overlap
             self.dotSide = dotSide
             self.appearScale = appearScale
+            self.contentTransition = contentTransition
         }
 
         public static let standard = BNBadgeTheme()
@@ -62,7 +81,8 @@
                 forTextStyle: .caption2,
                 compatibleWith: UITraitCollection(preferredContentSizeCategory: .large),
             )
-            return UIFontMetrics(forTextStyle: .caption2).scaledFont(for: .systemFont(ofSize: base.pointSize, weight: .semibold))
+            let font = UIFont.monospacedDigitSystemFont(ofSize: base.pointSize, weight: .semibold)
+            return UIFontMetrics(forTextStyle: .caption2).scaledFont(for: font)
         }
     }
 #endif

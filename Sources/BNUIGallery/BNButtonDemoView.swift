@@ -24,6 +24,8 @@
             static let contentIndex = 0
             static let iconIndex = 0
             static let badgeIndex = 0
+            static let badgeCount = 3
+            static let badgeTransitionIndex = 0
             static let menuIndex = 0
             static let usesLongTitle = false
             static let titleBehaviorIndex = 0
@@ -124,6 +126,9 @@
         // Knob state the content is rebuilt from.
         var titleText = Defaults.title
         var iconIndex = Defaults.iconIndex
+        var badgeIndex = Defaults.badgeIndex
+        /// The count the Count badge shows.
+        var badgeCount = Defaults.badgeCount
         var contentKind = 0
         var usesLongTitle = false
         /// The style the content knobs' changes go in; none — at once, as `content =`.

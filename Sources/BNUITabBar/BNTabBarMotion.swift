@@ -20,7 +20,7 @@ public nonisolated struct BNTabBarMotion: Equatable, Sendable {
     /// Showing and hiding the whole bar.
     public var visibility: BNCurve
     /// Alpha and blur inside an item, the sections fading to the glass's light or dark look, and
-    /// a badge's number changing.
+    /// a badge's number changing when the theme's badge cross-fades it.
     public var crossFade: BNCurve
     /// The accent an item plays at the moment it becomes selected, and a badge popping in or out.
     public var itemAccent: BNSpring

@@ -152,13 +152,23 @@
         }
 
         func setBadge(index: Int) {
+            badgeIndex = index
             button.badge = switch index {
-            case 1: .count(3, accessibilityLabel: "3 unread")
+            case 1: .count(badgeCount, accessibilityLabel: "\(badgeCount) unread")
             case 2: .count(120, accessibilityLabel: "120 unread")
             case 3: .text("New")
             case 4: .dot(accessibilityLabel: "Unread")
             default: nil
             }
+        }
+
+        func setBadgeCount(_ count: Int) {
+            badgeCount = count
+            setBadge(index: badgeIndex)
+        }
+
+        func setBadgeTransition(index: Int) {
+            button.theme.badge.contentTransition = index == 1 ? .crossFade : .roll
         }
 
         func setBadgePosition(index: Int) {
@@ -214,6 +224,7 @@
             setCorner(index: Defaults.cornerIndex)
             setStatus(index: Defaults.statusIndex)
             setBadge(index: Defaults.badgeIndex)
+            setBadgeCount(Defaults.badgeCount)
             setMenu(index: Defaults.menuIndex)
             setCooldown(Defaults.cooldown)
             setRejection(Defaults.rejectionEnabled)

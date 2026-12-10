@@ -54,6 +54,22 @@ public nonisolated enum BNBadge: Equatable, Sendable {
         }
     }
 
+    /// Whether the change from `old` to this badge rolls down: the new number is the smaller one.
+    /// By the counts themselves rather than by what is drawn, which says 99 for "99+" and "99"
+    /// alike; a text goes by the first number in it.
+    func countsDown(from old: BNBadge) -> Bool {
+        guard let old = old.number, let new = number else { return false }
+        return new < old
+    }
+
+    private var number: Decimal? {
+        switch self {
+        case let .count(count, _): Decimal(count)
+        case let .text(text, _): BNRollDirection.number(in: text)
+        case .dot: nil
+        }
+    }
+
     /// The badge as a menu item's subtitle, for a section behind More: a system menu draws no
     /// badge of its own. What it shows, or a dot's label, since a menu cannot draw a dot.
     package func menuText(countLimit: Int, locale: Locale = .current) -> String? {
