@@ -4,6 +4,36 @@ Every release of BNUI. The kit follows semantic versioning; while it is at 0.x, 
 may break the API and a patch release does not. Each entry lists what is breaking, what is added
 and what is fixed, by product.
 
+## 0.11.0 — 2026-12-10
+
+### Breaking
+
+- `BNUICore`: a badge's changed count or text rolls into the new one, on a button and on a tab
+  bar's section alike, instead of cross-fading: the digits that change roll, down when the number
+  goes down, and the capsule takes the new width on the same spring.
+  `BNBadgeTheme.contentTransition = .crossFade` brings the cross-fade back. Under Reduce Motion the
+  number changes at once, as before.
+- `BNUICore`: the standard font of `BNBadgeTheme` has monospaced digits, so a counter's capsule
+  changes width only when the count gains or loses a digit, and the digits that stay do not move. A
+  badge such as "11" is a little wider than it was. A theme with a font of its own gets the same
+  from monospaced digits, `.monospacedDigitSystemFont(ofSize:weight:)`; with proportional ones its
+  badge goes on changing width with almost every number.
+
+### Added
+
+- `BNUICore`: `BNBadgeTheme.contentTransition` — `.roll`, the default, or `.crossFade`. The theme's
+  initializer takes it last, with a default, so calls to it stay as they are.
+- `BNUIGallery`: the Button and TabBar pages have Badge count, a stepper, and Badge transition.
+
+### Fixed
+
+- `BNUICore`: a painted badge whose number gets shorter — 10 to 9 — narrows with the animation. The
+  capsule was the label's own background, which a label draws together with its text, so it was at
+  the new width in one frame.
+- `BNUICore`: a badge with no room to grow — "99+" in a narrow section of a tab bar — slides back over
+  its icon whole, as documented. Its capsule was squeezed instead, and a longer text was cut short:
+  "New stuff" read "Ne…" and now shows over the icon, cut only where the section itself is narrower.
+
 ## 0.10.4 — 2026-11-30
 
 ### Fixed
